@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fff5f0">
+<title>A letter awaits you ✦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Pinyon+Script&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ===================================
+     DESIGN TOKENS
+     =================================== */
+  :root {
+    --bg: #fff7f1;
+    --bg-warm: #ffece0;
+    --paper: #ffffff;
+    --paper-edge: #ffe4d6;
+
+    --primary: #e8456f;
+    --primary-soft: #ff7ea0;
+    --coral: #ff8d6b;
+    --peach: #ffc4a3;
+    --blush: #ffd9e0;
+    --gold: #e6a13a;
+    --gold-soft: #f5c876;
+
+    --ink: #3d1f2c;
+    --ink-soft: #6b3d4f;
+    --ink-muted: #9b7184;
+
+    --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem;
+    --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem; --s-8: 4rem; --s-9: 6rem;
+
+    --f-display: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+    --f-serif: 'Cormorant Garamond', Georgia, serif;
+    --f-script: 'Pinyon Script', cursive;
+    --f-sans: 'Inter', system-ui, sans-serif;
+
+    --container: 1200px;
+    --radius-lg: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: var(--f-serif);
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% 0%, var(--blush), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 100% 30%, rgba(255, 196, 163, 0.5), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 0% 70%, rgba(255, 217, 224, 0.6), transparent 60%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===================================
+     GRID
+     =================================== */
+  .container {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--s-4);
+  }
+  @media (min-width: 768px) { .container { padding-inline: var(--s-6); } }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s-4);
+  }
+  @media (min-width: 768px) { .grid { grid-template-columns: repeat(8, 1fr); gap: var(--s-5); } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: repeat(12, 1fr); gap: var(--s-5); } }
+
+  .col-full { grid-column: 1 / -1; }
+  .col-center-content { grid-column: 1 / -1; }
+  @media (min-width: 768px) { .col-center-content { grid-column: 2 / -2; } }
+  @media (min-width: 1024px) { .col-center-content { grid-column: 3 / span 8; } }
+
+  /* ===================================
+     PASSWORD GATE
+     =================================== */
+  .gate {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: var(--s-5) var(--s-4);
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% 0%, var(--blush), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 100% 70%, rgba(255, 196, 163, 0.5), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 0% 30%, rgba(255, 217, 224, 0.6), transparent 60%);
+    transition: opacity 0.8s ease, visibility 0s linear 0.8s;
+  }
+
+  .gate.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .gate__card {
+    background: var(--paper);
+    border-radius: var(--radius-lg);
+    padding: var(--s-7) var(--s-5);
+    width: 100%;
+    max-width: 440px;
+    text-align: center;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.8) inset,
+      0 20px 50px -15px rgba(232, 69, 111, 0.25),
+      0 8px 20px -8px rgba(61, 31, 44, 0.12);
+    position: relative;
+    overflow: hidden;
+    animation: cardIn 1s ease 0.1s both;
+  }
+
+  @media (min-width: 768px) {
+    .gate__card { padding: var(--s-8) var(--s-7); }
+  }
+
+  .gate__card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg,
+      var(--primary) 0%, var(--coral) 35%, var(--gold-soft) 65%, var(--peach) 100%);
+  }
+
+  .gate__envelope {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto var(--s-5);
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blush), var(--primary-soft));
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 2rem;
+    box-shadow:
+      inset 0 -6px 12px rgba(232, 69, 111, 0.25),
+      inset 0 4px 8px rgba(255, 255, 255, 0.4),
+      0 10px 24px rgba(232, 69, 111, 0.3);
+    animation: heartbeat 2.5s ease-in-out infinite;
+  }
+
+  .gate__eyebrow {
+    font-family: var(--f-sans);
+    color: var(--primary);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-bottom: var(--s-3);
+  }
+
+  .gate__title {
+    font-family: var(--f-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.6rem, 5vw, 2rem);
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: var(--s-2);
+    letter-spacing: -0.01em;
+  }
+
+  .gate__subtitle {
+    font-family: var(--f-display);
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+    margin-bottom: var(--s-6);
+  }
+
+  .gate__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .gate__label {
+    font-family: var(--f-sans);
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .gate__input {
+    width: 100%;
+    font-family: var(--f-serif);
+    font-size: 1.1rem;
+    padding: var(--s-4) var(--s-4);
+    border: 1.5px solid var(--paper-edge);
+    border-radius: 8px;
+    background: #fffaf6;
+    color: var(--ink);
+    text-align: center;
+    letter-spacing: 0.1em;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .gate__input::placeholder {
+    color: var(--ink-muted);
+    font-style: italic;
+    letter-spacing: 0.05em;
+    opacity: 0.6;
+  }
+
+  .gate__input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(232, 69, 111, 0.12);
+  }
+
+  .gate__input.error {
+    border-color: var(--primary);
+    background: #fff5f7;
+    animation: shake 0.5s ease;
+  }
+
+  .gate__button {
+    font-family: var(--f-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: var(--s-4) var(--s-5);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), var(--coral));
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 6px 16px rgba(232, 69, 111, 0.35);
+    margin-top: var(--s-2);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .gate__button:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(232, 69, 111, 0.45); }
+  .gate__button:active { transform: translateY(0); }
+
+  .gate__hint {
+    margin-top: var(--s-5);
+    font-family: var(--f-display);
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+
+  .gate__error {
+    margin-top: var(--s-2);
+    font-family: var(--f-sans);
+    font-size: 0.78rem;
+    color: var(--primary);
+    min-height: 1.2rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .gate__error.visible { opacity: 1; }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+
+  /* ===================================
+     PROTECTED CONTENT
+     =================================== */
+  .protected {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1s ease 0.3s, visibility 0s linear 1.3s;
+  }
+  .protected.unlocked {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 1s ease 0.3s, visibility 0s linear 0.3s;
+  }
+
+  /* ===================================
+     PETALS
+     =================================== */
+  .petals { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .petal {
+    position: absolute; top: -40px; width: 12px; height: 12px;
+    background: radial-gradient(ellipse at 30% 30%, var(--blush), var(--primary-soft) 70%, var(--primary));
+    border-radius: 50% 0 50% 50%;
+    opacity: 0.5;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.55; }
+    90% { opacity: 0.45; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===================================
+     HERO
+     =================================== */
+  .hero {
+    min-height: 100svh;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: var(--s-7) 0 var(--s-6);
+    position: relative;
+    z-index: 2;
+  }
+  .hero__inner { text-align: center; }
+
+  .hero__eyebrow {
+    font-family: var(--f-sans);
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-bottom: var(--s-5);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .hero__eyebrow::before, .hero__eyebrow::after {
+    content: ''; width: 24px; height: 1px; background: var(--primary);
+  }
+
+  .hero__title {
+    font-family: var(--f-display);
+    font-weight: 400;
+    font-style: italic;
+    font-size: clamp(2.2rem, 9vw, 5rem);
+    line-height: 1.05;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    margin-bottom: var(--s-4);
+  }
+  .hero__title .number {
+    font-family: var(--f-script);
+    font-style: normal;
+    font-size: 1.5em;
+    display: inline-block;
+    line-height: 0.8;
+    vertical-align: -0.05em;
+    background: linear-gradient(135deg, var(--primary), var(--coral));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero__title .sayang { color: var(--primary); }
+
+  .hero__names {
+    margin-top: var(--s-6);
+    font-family: var(--f-sans);
+    font-size: clamp(0.75rem, 2vw, 0.85rem);
+    color: var(--ink-soft);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+  .hero__heart {
+    color: var(--primary);
+    font-size: 1.3em;
+    animation: heartbeat 2.5s ease-in-out infinite;
+  }
+
+  .hero__date {
+    margin-top: var(--s-4);
+    font-family: var(--f-display);
+    font-style: italic;
+    color: var(--gold);
+    font-size: clamp(0.95rem, 2vw, 1.1rem);
+  }
+
+  .hero__scroll {
+    margin-top: var(--s-8);
+    font-family: var(--f-sans);
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 500;
+    animation: float 2.5s ease-in-out infinite;
+  }
+  .hero__scroll::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 32px;
+    background: linear-gradient(to bottom, var(--primary), transparent);
+    margin: var(--s-3) auto 0;
+  }
+
+  /* ===================================
+     LETTER
+     =================================== */
+  .letter-section {
+    padding: var(--s-6) 0 var(--s-8);
+    position: relative;
+    z-index: 2;
+  }
+
+  .letter {
+    background: var(--paper);
+    border-radius: var(--radius-lg);
+    padding: var(--s-6) var(--s-5);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.8) inset,
+      0 20px 40px -15px rgba(232, 69, 111, 0.2),
+      0 8px 20px -8px rgba(61, 31, 44, 0.12);
+    position: relative;
+    overflow: hidden;
+  }
+  @media (min-width: 768px) { .letter { padding: var(--s-8) var(--s-7); } }
+
+  .letter::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg,
+      var(--primary) 0%, var(--coral) 35%, var(--gold-soft) 65%, var(--peach) 100%);
+  }
+
+  .letter__header { text-align: center; margin-bottom: var(--s-6); }
+
+  .letter__salutation {
+    font-family: var(--f-script);
+    color: var(--primary);
+    font-size: clamp(2.2rem, 7vw, 3rem);
+    line-height: 1.1;
+    margin-bottom: var(--s-3);
+  }
+
+  .letter__divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-3);
+    margin: var(--s-4) auto;
+  }
+  .letter__divider::before, .letter__divider::after {
+    content: ''; width: 60px; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-soft), transparent);
+  }
+  .letter__divider span { color: var(--primary); font-size: 0.9rem; }
+
+  .letter__body p {
+    font-size: clamp(1rem, 2.2vw, 1.125rem);
+    line-height: 1.8;
+    color: var(--ink);
+    margin-bottom: var(--s-5);
+    opacity: 0;
+    transform: translateY(15px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .letter__body p.visible { opacity: 1; transform: translateY(0); }
+  .letter__body p:last-of-type { margin-bottom: 0; }
+
+  .letter__body p:first-of-type::first-letter {
+    font-family: var(--f-display);
+    font-size: 3.5em;
+    float: left;
+    line-height: 0.85;
+    margin: 0.08em 0.1em 0 0;
+    color: var(--primary);
+    font-weight: 500;
+    font-style: italic;
+  }
+
+  .accent { color: var(--primary); font-style: italic; font-weight: 500; }
+  .sparkle { color: var(--gold); font-style: italic; font-weight: 500; }
+
+  /* SIGNATURE */
+  .signature {
+    margin-top: var(--s-7);
+    text-align: right;
+    opacity: 0;
+    transform: translateY(15px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .signature.visible { opacity: 1; transform: translateY(0); }
+
+  .signature__yours {
+    font-family: var(--f-display);
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 1.15rem;
+    margin-bottom: var(--s-2);
+  }
+  .signature__name {
+    font-family: var(--f-script);
+    font-size: clamp(2.8rem, 8vw, 4rem);
+    line-height: 1;
+    background: linear-gradient(135deg, var(--primary), var(--coral));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* STATS */
+  .stats {
+    margin-top: var(--s-7);
+    padding-top: var(--s-6);
+    border-top: 1px dashed var(--paper-edge);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-3);
+    text-align: center;
+  }
+  .stat { padding: var(--s-3) var(--s-2); }
+  .stat__num {
+    font-family: var(--f-display);
+    font-style: italic;
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    color: var(--primary);
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: var(--s-2);
+  }
+  .stat__label {
+    font-family: var(--f-sans);
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  /* SEAL */
+  .seal-wrap { display: grid; place-items: center; margin-top: var(--s-7); }
+  .seal {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%,
+      var(--primary-soft), var(--primary) 50%, #c22e57 100%);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-family: var(--f-script);
+    font-size: 1.9rem;
+    box-shadow:
+      inset 0 -8px 14px rgba(0,0,0,0.25),
+      inset 0 4px 8px rgba(255,255,255,0.25),
+      0 8px 20px rgba(232, 69, 111, 0.4);
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 1s ease 0.2s, transform 1s ease 0.2s;
+    position: relative;
+  }
+  .seal::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 1px dashed rgba(255, 255, 255, 0.45);
+  }
+  .seal.visible { opacity: 1; transform: scale(1); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: var(--s-7) var(--s-4) var(--s-8);
+    position: relative;
+    z-index: 2;
+  }
+  .footer__cheers {
+    font-family: var(--f-display);
+    font-style: italic;
+    color: var(--primary);
+    font-size: clamp(1.2rem, 4vw, 1.6rem);
+    margin-bottom: var(--s-4);
+    display: block;
+  }
+  .footer__meta {
+    font-family: var(--f-sans);
+    color: var(--ink-muted);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    font-weight: 500;
+  }
+
+  /* ANIMATIONS */
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.15); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.1); }
+    70% { transform: scale(1); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  /* ACCESSIBILITY */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .petals { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div class="gate" id="gate" role="dialog" aria-label="Password required">
+  <div class="gate__card">
+    <div class="gate__envelope" aria-hidden="true">✉</div>
+    <div class="gate__eyebrow">A sealed letter</div>
+    <h1 class="gate__title">Something special<br>awaits you</h1>
+    <p class="gate__subtitle">— for my one and only —</p>
+
+    <form class="gate__form" id="gateForm" novalidate>
+      <label class="gate__label" for="pw">Enter password</label>
+      <input
+        type="password"
+        id="pw"
+        class="gate__input"
+        placeholder="• • • • • • • •"
+        autocomplete="off"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        aria-describedby="pwError"
+      >
+      <div class="gate__error" id="pwError" role="alert">Hmm, that's not quite right — try again 🥺</div>
+      <button type="submit" class="gate__button">Open the letter</button>
+    </form>
+
+    <p class="gate__hint">Psst — it's our little secret 💌</p>
+  </div>
+</div>
+
+<!-- PROTECTED CONTENT -->
+<div class="protected" id="protected" aria-hidden="true">
+
+  <div class="petals" id="petals" aria-hidden="true"></div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="grid">
+        <div class="col-center-content">
+          <div class="hero__inner">
+            <div class="hero__eyebrow">Two Years of Us</div>
+            <h1 class="hero__title">
+              Happy <span class="number">2</span><sup style="font-family:var(--f-display);font-style:italic;font-size:0.35em;color:var(--primary);">nd</sup> Anniversary,<br>
+              my <span class="sayang">sayangkuuu</span> ✨
+            </h1>
+            <div class="hero__names">
+              <span>Joy</span>
+              <span class="hero__heart">♡</span>
+              <span>Lionny</span>
+            </div>
+            <div class="hero__date">— a love letter, in two parts of forever —</div>
+            <div class="hero__scroll">Scroll to read</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LETTER -->
+  <section class="letter-section">
+    <div class="container">
+      <div class="grid">
+        <div class="col-center-content">
+          <article class="letter">
+
+            <header class="letter__header">
+              <div class="letter__salutation">My dearest Lionny,</div>
+              <div class="letter__divider"><span>✦</span></div>
+            </header>
+
+            <div class="letter__body">
+              <p class="reveal">Happy 2nd anniversary, <span class="accent">sayangkuuu</span> <span class="sparkle">✨</span> I actually wrote this earlier, but I am just sending it to you now because we spent the entire day together yesterday, and I really wanted to just be fully present with youuuu.</p>
+
+              <p class="reveal">I truly hope you enjoyed our dinner and the little celebration we had. That sudden singing part was completely unexpected wkwkk 🫣 — but I hope it made you smile and made the night feel even more special 😘</p>
+
+              <p class="reveal">I want to <span class="accent">sincerely thank you</span> for everything. Thank you for teaching me so many valuable things, for all the beautiful moments we have shared, all the thoughtful gifts, and for more and more to come of course. You have been such an amazing partner to me 🤗🥺🫶</p>
+
+              <p class="reveal">I also want to apologize from the bottom of my heart for my shortcomings and the mistakes I have made. I know I am still learning, but I promise to <span class="accent">keep trying my best for us</span>. Moving forward, I really hope we can continue to mature and become stronger at navigating whatever problems come our way. I want us to face every challenge side by side 🥹☺️</p>
+
+              <p class="reveal">My biggest prayer is that we just <span class="accent">keep growing together</span>. Alsoo, I hope both of our careers continue to flourish so we can truly start saving up and building a better future 🫶</p>
+
+              <p class="reveal">May Jesus always bless us and guide every step of our journey. <span class="sparkle">Cheers to us, and to so many more milestones together</span> 🥂</p>
+            </div>
+
+            <div class="signature reveal">
+              <div class="signature__yours">Forever yours,</div>
+              <div class="signature__name">Joy</div>
+            </div>
+
+            <div class="stats">
+              <div class="stat">
+                <div class="stat__num">2</div>
+                <div class="stat__label">Years</div>
+              </div>
+              <div class="stat">
+                <div class="stat__num">24</div>
+                <div class="stat__label">Months</div>
+              </div>
+              <div class="stat">
+                <div class="stat__num">∞</div>
+                <div class="stat__label">To go</div>
+              </div>
+            </div>
+
+            <div class="seal-wrap">
+              <div class="seal reveal">J<span style="font-size:0.55em;opacity:0.85;margin:0 1px;">&</span>L</div>
+            </div>
+
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="grid">
+        <div class="col-full">
+          <span class="footer__cheers">to us, and to so many more ✦</span>
+          <div class="footer__meta">Joy &nbsp;·&nbsp; Lionny &nbsp;·&nbsp; MMXXIV — MMXXVI</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // ============================
+  // PASSWORD GATE
+  // ============================
+  const PASSWORD = 'lionnyoj';
+  const STORAGE_KEY = 'jl_unlocked_v1';
+
+  const gate = document.getElementById('gate');
+  const form = document.getElementById('gateForm');
+  const input = document.getElementById('pw');
+  const errorEl = document.getElementById('pwError');
+  const protectedContent = document.getElementById('protected');
+
+  function unlock() {
+    gate.classList.add('hidden');
+    protectedContent.classList.add('unlocked');
+    protectedContent.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = '';
+    initPetals();
+    initReveals();
+  }
+
+  // If already unlocked this session, skip gate
+  try {
+    if (sessionStorage.getItem(STORAGE_KEY) === '1') {
+      unlock();
+    } else {
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => input.focus(), 600);
+    }
+  } catch (e) {
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => input.focus(), 600);
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const value = input.value.trim().toLowerCase();
+    if (value === PASSWORD) {
+      errorEl.classList.remove('visible');
+      input.classList.remove('error');
+      try { sessionStorage.setItem(STORAGE_KEY, '1'); } catch (e) {}
+      unlock();
+    } else {
+      errorEl.classList.add('visible');
+      input.classList.add('error');
+      input.value = '';
+      setTimeout(() => input.classList.remove('error'), 600);
+      input.focus();
+    }
+  });
+
+  input.addEventListener('input', () => {
+    if (errorEl.classList.contains('visible')) {
+      errorEl.classList.remove('visible');
+    }
+  });
+
+  // ============================
+  // PETALS
+  // ============================
+  function initPetals() {
+    const petalsContainer = document.getElementById('petals');
+    if (!petalsContainer || petalsContainer.children.length > 0) return;
+    const isMobile = window.innerWidth < 768;
+    const petalCount = isMobile ? 10 : 20;
+
+    for (let i = 0; i < petalCount; i++) {
+      const petal = document.createElement('div');
+      petal.className = 'petal';
+      petal.style.left = Math.random() * 100 + 'vw';
+      petal.style.animationDuration = (10 + Math.random() * 14) + 's';
+      petal.style.animationDelay = (Math.random() * 12) + 's';
+      petal.style.transform = `scale(${0.5 + Math.random() * 0.9})`;
+      petal.style.opacity = (0.3 + Math.random() * 0.3).toFixed(2);
+      petalsContainer.appendChild(petal);
+    }
+  }
+
+  // ============================
+  // REVEAL ON SCROLL
+  // ============================
+  function initReveals() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 60);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  }
+</script>
+
+</body>
+</html>
